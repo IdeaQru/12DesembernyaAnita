@@ -1,0 +1,21 @@
+{
+  "_petunjuk": "Edit nilai di bawah ini, simpan, lalu muat ulang halaman. Jangan hapus tanda kutip, koma, atau kurung. tanggalLahir format YYYY-MM-DD. umur & jumlahLilin: isi \"auto\" atau angka (mis. 25). namaLengkap boleh \"\" untuk disembunyikan.",
+  "nama": "Anita",
+  "namaLengkap": "Manusia Baru, Cantik Menawan di hidup saya",
+  "tanggalLahir": "1995-12-12",
+  "umur": "auto",
+  "judul": "Selamat Ulang Tahun",
+  "pesanUtama": "Semoga hari ini berisi seluruh kebahagiaan dan semua hal indah.",
+  "pesanTambahan": [
+    "Semoga sehat selalu dan dikelilingi orang-orang yang menyayangimu.",
+    "Semoga setiap harimu dipenuhi senyum, rezeki, dan kabar baik.",
+    "Semoga semua Rumah Cluster yang kamu Impikan itu Segera Terwujud."
+  ],
+  "dariSiapa": "Dari: Seseorang yang mengagumi kamu",
+  "musik": "assets/selamat-ulang-tahun.mp3",
+  "autoplayMusik": true,
+  "loopMusik": true,
+  "volumeAwal": 0.6,
+  "jumlahLilin": "auto",
+  "tiupDenganMikrofon": true
+}

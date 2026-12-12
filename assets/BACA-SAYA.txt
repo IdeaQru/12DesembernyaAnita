@@ -1,0 +1,18 @@
+FOLDER ASET
+===========
+
+Taruh berkas lagu kamu di sini dengan nama:
+
+    selamat-ulang-tahun.mp3
+
+(atau nama lain, lalu ubah kolom "musik" di config.json).
+
+Catatan:
+- Lagu "Selamat Ulang Tahun" (Jamrud) berhak cipta, jadi TIDAK disertakan dan tidak
+  diunduh otomatis. Sediakan sendiri berkas yang kamu punya hak/izin untuk memakainya.
+- Jika berkas ini tidak ada, website tetap berjalan normal dan hanya menampilkan
+  pemberitahuan kecil "Musik belum ditambahkan".
+- Disarankan MP3 <= 5 MB agar cepat dimuat lewat data seluler.
+
+og-image.jpg  → gambar pratinjau link (1200x630) untuk WhatsApp/sosial media.
+                Setelah website di-hosting, isi og:image di index.html dengan URL lengkapnya.

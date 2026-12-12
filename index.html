@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== Meta & pratinjau link (WhatsApp / sosial media) =====
+       Catatan: crawler WhatsApp TIDAK menjalankan JavaScript, jadi teks di bawah
+       sengaja dibuat umum (tanpa nama). Nama personal baru muncul setelah halaman dibuka. -->
+  <title>Kejutan Ulang Tahun 🎂</title>
+  <meta name="description" content="Ada kejutan manis yang menunggumu. Buka, tiup lilinnya, dan buat permintaan ✨">
+  <meta name="theme-color" content="#FF8FC0">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Kejutan Ulang Tahun 🎂">
+  <meta property="og:description" content="Ada kejutan manis yang menunggumu. Buka, tiup lilinnya, dan buat permintaan ✨">
+  <!-- TODO setelah di-hosting: ganti dengan URL absolut, mis. https://situs-kamu.com/assets/og-image.jpg
+       (WhatsApp hanya menampilkan gambar jika alamatnya lengkap, bukan relatif) -->
+  <meta property="og:image" content="assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Ikon tab (emoji, tanpa berkas tambahan) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
+
+  <!-- Google Fonts: judul (Playfair Display italic), nama (Pacifico), isi (Nunito) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pacifico&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="is-locked">
+
+  <noscript>
+    <p class="noscript">Aktifkan JavaScript di browser kamu untuk membuka kejutan ini 💝</p>
+  </noscript>
+
+  <!-- Lapisan dekorasi latar (hati, bintang, kelopak, bokeh) — diisi oleh effects.js -->
+  <div id="decor" class="decor" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       1) SPLASH / INTRO — tombol ini wajib agar musik bisa diputar
+       ============================================================ -->
+  <section id="splash" class="splash" aria-labelledby="splash-title">
+    <div class="splash__inner">
+      <div class="gift" aria-hidden="true">
+        <svg viewBox="0 0 160 160" width="160" height="160" focusable="false">
+          <defs>
+            <linearGradient id="gBox" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFB6D5"/><stop offset="1" stop-color="#FF8FC0"/>
+            </linearGradient>
+            <linearGradient id="gLid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFD6E8"/><stop offset="1" stop-color="#FFB6D5"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="80" cy="148" rx="52" ry="7" fill="#E0559A" opacity=".18"/>
+          <rect x="30" y="76" width="100" height="68" rx="10" fill="url(#gBox)"/>
+          <rect x="72" y="76" width="16" height="68" fill="#fff" opacity=".92"/>
+          <g class="gift__lid">
+            <rect x="22" y="56" width="116" height="26" rx="9" fill="url(#gLid)"/>
+            <rect x="72" y="56" width="16" height="26" fill="#fff" opacity=".92"/>
+            <path d="M80 56c-8-20-34-22-34-8 0 10 22 10 34 8z" fill="#FFF0F7" stroke="#FF8FC0" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M80 56c8-20 34-22 34-8 0 10-22 10-34 8z" fill="#FFF0F7" stroke="#FF8FC0" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="80" cy="56" r="7" fill="#E0559A"/>
+          </g>
+        </svg>
+      </div>
+      <p class="splash__eyebrow">Sebuah kejutan kecil untuk</p>
+      <p id="splash-title" class="splash__name" data-bind="nama"></p>
+      <!-- aktif setelah config.json selesai dibaca (lihat main.js) -->
+      <button id="btn-open" class="btn btn--primary btn--xl" type="button" disabled>Buka Kejutan 🎁</button>
+      <p class="splash__hint" id="splash-hint">🔊 Nyalakan suara untuk pengalaman terbaik</p>
+      <!-- hanya muncul bila config.json gagal dibaca (untuk pemilik website) -->
+      <p id="config-warning" class="config-warning" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <!-- Pemutar musik mini (muncul setelah lilin ditiup) -->
+  <div id="player" class="player" role="group" aria-label="Pemutar musik" hidden>
+    <button id="player-toggle" class="player__btn" type="button" aria-label="Putar musik" aria-pressed="false">
+      <svg class="ico-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+      <svg class="ico-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>
+    </button>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <input id="player-volume" class="player__vol" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Volume musik">
+  </div>
+  <!-- Sumber lagu diisi dari CONFIG.musik oleh music.js -->
+  <audio id="bgm" preload="none"></audio>
+
+  <main id="main">
+
+    <!-- ============================================================
+         2) HERO — judul, nama, tanggal lahir, umur
+         ============================================================ -->
+    <section id="hero" class="hero" aria-labelledby="hero-title" tabindex="-1">
+      <div class="hero__inner">
+        <p id="hero-special" class="hero__special" hidden>🎉 Hari ini hari spesial kamu!</p>
+
+        <div class="hero__titlewrap">
+          <h1 id="hero-title" class="hero__title"></h1>
+          <div id="title-sparkles" class="sparkles" aria-hidden="true"></div>
+        </div>
+
+        <p id="hero-name" class="hero__name" data-bind="nama"></p>
+        <p id="hero-fullname" class="hero__fullname" data-bind="namaLengkap" hidden></p>
+
+        <div class="hero__meta">
+          <p id="chip-date" class="chip" hidden>
+            <span aria-hidden="true">🎂</span>
+            <time id="hero-date" data-bind="tanggalTeks"></time>
+          </p>
+          <p id="age-wrap" class="age" hidden>
+            <span class="age__ring" aria-hidden="true"></span>
+            <span class="age__num" id="age-num">0</span>
+            <span class="age__label">tahun</span>
+          </p>
+        </div>
+      </div>
+
+      <a class="scroll-cue" href="#stage" aria-label="Gulir ke kue ulang tahun">
+        <span class="scroll-cue__text">Lihat kuenya</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         3) PANGGUNG KUE 3D
+         ============================================================ -->
+    <section id="stage" class="stage" aria-labelledby="stage-title">
+      <h2 id="stage-title" class="stage__title reveal">Tiup lilinnya dan buat permintaan ✨</h2>
+
+      <div class="cake-wrap reveal">
+        <div id="cake-stage" class="cake-stage" aria-busy="true">
+          <div class="cake-loading" id="cake-loading"><span aria-hidden="true">🎂</span><span>Menyiapkan kue…</span></div>
+        </div>
+      </div>
+
+      <p class="stage__tip reveal">Geser untuk memutar · ketuk kue untuk meniup lilin</p>
+
+      <div class="stage__actions reveal">
+        <button id="btn-blow" class="btn btn--primary" type="button" disabled>Tiup Lilin 🎂</button>
+        <button id="btn-mic" class="btn btn--ghost" type="button" aria-pressed="false" hidden>
+          <span aria-hidden="true">🎤</span> <span id="btn-mic-label">Tiup lewat mic</span>
+        </button>
+      </div>
+
+      <!-- Catatan privasi ATAU panel mikrofon (bergantian di sel yang sama → tinggi tetap) -->
+      <div class="stage__foot">
+        <div id="mic-panel" class="mic" hidden>
+          <div class="mic__meter" aria-hidden="true"><span id="mic-bar"></span></div>
+          <p class="mic__text">Mendengarkan… tiup pelan ke arah mikrofon 🌬️</p>
+        </div>
+        <p id="mic-note" class="stage__note" hidden>🔒 Mikrofon hanya untuk mendeteksi tiupan. Suaramu tidak direkam atau dikirim.</p>
+      </div>
+      <p id="stage-status" class="sr-only" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- ============================================================
+         4) KARTU UCAPAN — muncul setelah lilin ditiup
+         ============================================================ -->
+    <section id="wish" class="wish" aria-labelledby="wish-title" hidden>
+      <article class="card wish__card">
+        <span class="wish__seal" aria-hidden="true">💌</span>
+        <h2 id="wish-title" class="wish__title">Untuk <span class="script" data-bind="nama"></span></h2>
+        <!-- Teks "hantu" (tak terlihat) menahan tinggi kartu agar tidak melompat saat efek mengetik -->
+        <div class="wish__text" aria-hidden="true">
+          <span class="wish__ghost" data-bind="pesanUtama"></span>
+          <span id="wish-text" class="wish__typed"></span>
+        </div>
+        <p class="sr-only" data-bind="pesanUtama"></p>
+        <ul id="wish-list" class="wish__list"></ul>
+      </article>
+    </section>
+
+    <!-- ============================================================
+         5) PENUTUP — dari siapa, hitung mundur, tiup lagi
+         ============================================================ -->
+    <section id="closing" class="closing" aria-labelledby="closing-title" hidden>
+      <p class="closing__from reveal" data-bind="dariSiapa"></p>
+
+      <div id="countdown-card" class="card countdown reveal">
+        <h2 id="closing-title" class="countdown__title">Menuju ulang tahun berikutnya</h2>
+        <div id="countdown" class="countdown__grid" role="timer">
+          <div class="tile"><span class="tile__num" id="cd-d">0</span><span class="tile__lbl">Hari</span></div>
+          <div class="tile"><span class="tile__num" id="cd-h">00</span><span class="tile__lbl">Jam</span></div>
+          <div class="tile"><span class="tile__num" id="cd-m">00</span><span class="tile__lbl">Menit</span></div>
+          <div class="tile"><span class="tile__num" id="cd-s">00</span><span class="tile__lbl">Detik</span></div>
+        </div>
+        <p id="special-today" class="countdown__special" hidden>🎉 Hari ini hari spesial kamu! 🎉</p>
+      </div>
+
+      <button id="btn-again" class="btn btn--primary reveal" type="button">Tiup Lagi 🔁</button>
+      <p class="footer reveal">Dibuat dengan 💗 untuk hari yang istimewa</p>
+    </section>
+  </main>
+
+  <!-- Lapisan efek: confetti & hati (canvas), balon (DOM), toast -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+  <div id="balloon-layer" class="balloon-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Urutan skrip penting (tanpa build, tanpa ES module supaya bisa dibuka langsung dari file://) -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/birthday.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/mic.js"></script>
+  <script src="js/cake-svg.js"></script>
+  <script src="js/cake3d.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
