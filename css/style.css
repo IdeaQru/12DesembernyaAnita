@@ -511,25 +511,6 @@ h1, h2, p, ul { margin: 0; }
 .stage__actions .btn { padding: .7rem 1.3rem; min-height: 48px; }
 .stage__actions .btn--primary { font-size: 1.1rem; }
 
-/* Kaki panggung: catatan privasi ATAU panel mikrofon menempati sel yang sama (tinggi tetap, tidak menggeser kue) */
-.stage__foot {
-  flex: none;
-  display: grid; justify-items: center; align-items: center;
-  width: 100%; min-height: 3.2rem;
-}
-.stage__foot > * { grid-area: 1 / 1; }
-.stage__note { max-width: 34em; padding: 0 16px; font-size: .8rem; line-height: 1.45; opacity: .78; }
-
-.mic { width: min(100%, 360px); display: grid; gap: 6px; padding: 0 16px; }
-.mic__meter { height: 10px; border-radius: 99px; background: rgba(255, 182, 213, .45); overflow: hidden; }
-.mic__meter span {
-  display: block; height: 100%; border-radius: inherit;
-  width: calc(var(--lv, 0) * 100%);
-  background: linear-gradient(90deg, var(--pink-soft), var(--pink-deep));
-  transition: width .08s linear;
-}
-.mic__text { font-size: .9rem; font-weight: 800; color: var(--pink-text); }
-
 /* Layar lebar tapi pendek (laptop): rampingkan judul & sembunyikan petunjuk agar kue tetap besar */
 @media (min-width: 700px) and (max-height: 820px) {
   .stage { padding-top: 62px; gap: 6px; }
@@ -540,8 +521,7 @@ h1, h2, p, ul { margin: 0; }
 @media (max-height: 520px) {
   .stage { padding-top: 56px; gap: 4px; }
   .stage__title { min-height: 0; font-size: 1.25rem; }
-  .stage__tip, .stage__note { display: none; }
-  .stage__foot { min-height: 0; }
+  .stage__tip { display: none; }
   .cake-wrap { min-height: 150px; }
 }
 /* HP kecil (≤ 380px): tombol dirampingkan agar tetap satu baris */

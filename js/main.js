@@ -20,8 +20,6 @@
     opened: false,
     blowing: false,
     blown: false,
-    micOn: false,
-    micOk: false,
     cake: null,
     wishRun: 0,          // penanda proses ucapan (untuk membatalkan saat "Tiup Lagi")
     cdTimer: 0
@@ -34,8 +32,7 @@
     special: $('#hero-special'), chipDate: $('#chip-date'), heroDate: $('#hero-date'),
     ageWrap: $('#age-wrap'), ageNum: $('#age-num'),
     stageTitle: $('#stage-title'), cakeStage: $('#cake-stage'), loading: $('#cake-loading'),
-    btnBlow: $('#btn-blow'), btnMic: $('#btn-mic'), micLabel: $('#btn-mic-label'),
-    micPanel: $('#mic-panel'), micBar: $('#mic-bar'), micNote: $('#mic-note'), status: $('#stage-status'),
+    btnBlow: $('#btn-blow'), status: $('#stage-status'),
     wish: $('#wish'), wishText: $('#wish-text'), wishList: $('#wish-list'),
     closing: $('#closing'), cdCard: $('#countdown-card'), cdTitle: $('.countdown__title'),
     cdGrid: $('#countdown'), cdSpecial: $('#special-today'),
@@ -125,12 +122,6 @@
       show(el.special, true);
       document.body.classList.add('is-birthday');
     }
-
-    // 9) opsi mikrofon hanya bila diaktifkan dan didukung browser
-    const micOk = cfg.tiupDenganMikrofon !== false && MicBlow.supported();
-    state.micOk = micOk;
-    show(el.btnMic, micOk);
-    show(el.micNote, micOk);
   }
 
   /* ======================================================================
@@ -217,7 +208,6 @@
       return;
     }
     state.blowing = true;
-    stopMic();
     el.btnBlow.disabled = true;
     say('Lilin ditiup…');
   }
@@ -359,45 +349,6 @@
   }
 
   /* ======================================================================
-     Tiup lewat mikrofon (opsional, sopan, dengan fallback ke tombol)
-     ====================================================================== */
-  function micUI(on) {
-    state.micOn = on;
-    el.btnMic.setAttribute('aria-pressed', String(on));
-    el.micLabel.textContent = on ? 'Batalkan mic' : 'Tiup lewat mic';
-    show(el.micPanel, on);
-    show(el.micNote, !on && state.micOk);            // catatan & panel bergantian di sel yang sama
-    if (!on) el.micBar.style.setProperty('--lv', '0');
-  }
-
-  function stopMic() {
-    if (!state.micOn && !MicBlow.running) return;
-    MicBlow.stop();
-    micUI(false);
-    if (state.cake) state.cake.setBlowLevel(0);
-    Music.resume();
-  }
-
-  async function toggleMic() {
-    if (state.micOn) { stopMic(); return; }
-    if (state.blown || state.blowing || !state.cake) return;
-    micUI(true);                                     // izin diminta oleh browser setelah tombol ini ditekan
-    const ok = await MicBlow.start({
-      onLevel: (lv) => {
-        if (state.cake) state.cake.setBlowLevel(lv);
-        el.micBar.style.setProperty('--lv', lv.toFixed(2));
-      },
-      onBlow: () => { stopMic(); blow(); },
-      onDenied: () => Utils.toast('Izin mikrofon ditolak — tiup lewat tombol saja ya 💗', 4200),
-      onUnsupported: () => Utils.toast('Browser ini belum mendukung tiup lewat mikrofon — pakai tombol saja ya 💗', 4200)
-    });
-    if (!ok) { micUI(false); return; }
-    if (!state.micOn) { MicBlow.stop(); return; }    // dibatalkan saat menunggu izin
-    Music.suspend();                                 // agar suara lagu tidak terbaca sebagai tiupan
-    say('Mikrofon aktif. Tiup ke arah mikrofon.');
-  }
-
-  /* ======================================================================
      Pasang semuanya
      ====================================================================== */
   async function init() {
@@ -432,11 +383,7 @@
 
     el.btnOpen.addEventListener('click', openSurprise);
     el.btnBlow.addEventListener('click', blow);
-    el.btnMic.addEventListener('click', toggleMic);
     el.btnAgain.addEventListener('click', replay);
-
-    // tab ditinggalkan → matikan mikrofon
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stopMic(); });
 
     // semua data siap → tombol utama aktif; fokus awal ke sana (membantu pengguna keyboard / pembaca layar)
     el.btnOpen.disabled = false;

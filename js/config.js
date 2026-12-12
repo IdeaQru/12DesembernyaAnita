@@ -23,11 +23,11 @@ const CONFIG = {
   pesanTambahan: ["Doa 1", "Doa 2", "Doa 3"],
   dariSiapa: "Dari: Seseorang yang sayang kamu",
   musik: "assets/selamat-ulang-tahun.mp3",
+  musikMulaiDetik: 14,              // musik mulai dari detik ini setelah lilin ditiup (0 = dari awal lagu)
   autoplayMusik: true,
   jumlahLilin: "auto",              // "auto" = sesuai umur (maksimal 10), atau angka 1–15
   loopMusik: true,
-  volumeAwal: 0.6,
-  tiupDenganMikrofon: true
+  volumeAwal: 0.6
 };
 
 const ConfigLoader = (() => {
@@ -58,9 +58,12 @@ const ConfigLoader = (() => {
       CONFIG.pesanTambahan = data.pesanTambahan
         .filter((s) => isStr(s) && s.trim()).map((s) => s.trim());
     }
-    ['autoplayMusik', 'loopMusik', 'tiupDenganMikrofon'].forEach((k) => {
+    ['autoplayMusik', 'loopMusik'].forEach((k) => {
       if (isBool(data[k])) CONFIG[k] = data[k];
     });
+    if (typeof data.musikMulaiDetik === 'number' && isFinite(data.musikMulaiDetik)) {
+      CONFIG.musikMulaiDetik = Math.max(0, data.musikMulaiDetik);
+    }
     if (typeof data.volumeAwal === 'number' && isFinite(data.volumeAwal)) {
       CONFIG.volumeAwal = Math.min(1, Math.max(0, data.volumeAwal));
     }

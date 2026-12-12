@@ -2,7 +2,9 @@
    MUSIC — pemutar musik latar mini (pojok kanan atas)
    --------------------------------------------------------------------------
    • Lagu dimuat dari CONFIG.musik (berkas lokal; lagu berhak cipta TIDAK disertakan)
-   • Musik BARU berbunyi setelah lilin ditiup (main.js memanggil Music.start() di afterBlown).
+   • Musik BARU berbunyi setelah lilin ditiup (main.js memanggil Music.start() di afterBlown),
+     dimulai dari detik CONFIG.musikMulaiDetik (bawaan 14), bukan dari awal lagu. Pengulangan
+     juga kembali ke detik itu.
      Saat "Buka Kejutan" ditekan hanya prime(): lagu dimuat & elemen audio dibuka kuncinya
      secara senyap (muted, langsung dijeda) supaya lolos aturan autoplay browser nanti.
    • Fade-in / fade-out volume yang halus, slider volume, loop opsional
@@ -20,9 +22,8 @@ const Music = (() => {
   let cfg = null;
   let userVol = 0.6;       // volume dari slider
   let fade = 0;            // faktor fade 0..1
-  let duckF = 1;           // faktor pelan sementara (dipakai saat mikrofon aktif)
+  let duckF = 1;           // faktor pelan sementara (1 = normal)
   let playing = false;
-  let suspended = false;   // dijeda otomatis (mis. saat mikrofon mendengarkan)
   let wantPlay = false;    // niat terakhir pengguna
   let fadeToken = 0;
   let lastNotice = 0;
@@ -113,16 +114,23 @@ const Music = (() => {
 
   function toggle() { return playing ? pause() : play(1000); }
 
-  /** Dipakai fitur tiup-mikrofon: musik dijeda agar tidak terdeteksi sebagai tiupan. */
-  function suspend() {
-    if (!playing) return;
-    suspended = true;
-    pause(250);
+  /** Detik awal lagu setelah lilin ditiup (CONFIG.musikMulaiDetik). 0 = dari awal. */
+  function startAt() {
+    const t = Number(cfg.musikMulaiDetik);
+    return Number.isFinite(t) && t > 0 ? t : 0;
   }
-  function resume() {
-    if (!suspended) return;
-    suspended = false;
-    play(900);
+
+  /**
+   * Lompat ke detik awal. Bila metadata lagu belum siap (currentTime akan diabaikan browser),
+   * lompatannya ditunda sampai metadata terbaca. Jika lagu ternyata lebih pendek dari detik awal → dari 0.
+   */
+  function seekToStart() {
+    const apply = () => {
+      const d = audio.duration, t = startAt();
+      try { audio.currentTime = (Number.isFinite(d) && t >= d) ? 0 : t; } catch (e) { /* abaikan */ }
+    };
+    if (audio.readyState >= 1) apply();
+    else audio.addEventListener('loadedmetadata', apply, { once: true });
   }
 
   /** Inisialisasi: membaca CONFIG, memasang event. Tombol putar dimunculkan saat start(). */
@@ -130,7 +138,7 @@ const Music = (() => {
     cfg = config;
     userVol = clamp(Number(cfg.volumeAwal), 0, 1);
     if (!Number.isFinite(userVol)) userVol = 0.6;
-    audio.loop = cfg.loopMusik !== false;
+    audio.loop = false;       // pengulangan diatur manual (lihat 'ended') supaya kembali ke detik awal, bukan ke 0:00
     slider.value = String(userVol);
     syncSlider();
     syncUI();
@@ -142,7 +150,16 @@ const Music = (() => {
       applyVolume();
     });
     audio.addEventListener('error', () => { playing = false; syncUI(); notifyMissing(); });
-    audio.addEventListener('ended', () => { playing = false; syncUI(); });
+    audio.addEventListener('ended', () => {
+      if (cfg.loopMusik !== false && wantPlay) {     // ulang dari detik awal (bukan dari 0:00)
+        seekToStart();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { playing = false; syncUI(); });
+        return;
+      }
+      playing = false;
+      syncUI();
+    });
   }
 
   /**
@@ -174,9 +191,12 @@ const Music = (() => {
   function start() {
     player.hidden = false;
     player.classList.add('is-visible');
-    if (cfg.autoplayMusik && !playing) return play(1800);
+    if (cfg.autoplayMusik && !playing) {
+      if (ensureSource()) seekToStart();             // setiap lilin ditiup, lagu mulai dari detik awal
+      return play(1800);
+    }
     return Promise.resolve(false);
   }
 
-  return { init, prime, start, toggle, pause, suspend, resume };
+  return { init, prime, start, toggle, pause };
 })();

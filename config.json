@@ -13,9 +13,9 @@
   ],
   "dariSiapa": "Dari: Seseorang yang mengagumi kamu",
   "musik": "assets/selamat-ulang-tahun.mp3",
+  "musikMulaiDetik": 14,
   "autoplayMusik": true,
   "loopMusik": true,
   "volumeAwal": 0.6,
-  "jumlahLilin": "auto",
-  "tiupDenganMikrofon": true
+  "jumlahLilin": "auto"
 }
